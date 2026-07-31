@@ -39,31 +39,47 @@ model that looks great and is worthless.
 
 ## 4. Data
 
-**Source:** Understat, via the [`soccerdata`](https://github.com/probberechts/soccerdata)
-package (`Understat(...).read_shot_events()` — verify the current API against the
-docs, it has moved before). Premier League, 2014/15 to present.
+**Source:** Understat. Premier League, 2014/15 to present.
+
+`soccerdata` fetches the pages — Understat uses TLS fingerprinting and cookies, and
+that is not a fight worth picking — but **we do not use its `read_shot_events()`
+DataFrame.** As of `soccerdata` 1.9.1 that parser silently drops `lastAction`
+(`soccerdata/understat.py`), which PR 3 wants as its assist-type signal. Instead we
+point the library's JSON cache at `data/raw/` and parse the files ourselves in
+`src/gunner_xg/ingest.py`. Verified against a real pull in PR 1.
+
+*Footgun:* `soccerdata` accepts a bare int for a season and reads `2021` as **2020/21**,
+so `range(2014, 2026)` silently loses 2021/22. Always the `"2021-2022"` string form —
+see `config.seasons()`.
 
 **Layers:**
 
 ```
 data/
-  raw/         # exactly as scraped. Immutable. Never edited by hand. Gitignored.
-  processed/   # derived by code. Deletable and rebuildable at any time. Gitignored.
+  raw/
+    understat/    # the bytes Understat served, one JSON per match. Immutable.
+    shots.parquet # the same values transcribed to a column store. No decisions.
+  processed/      # features, exclusions, encodings. Deletable and rebuildable.
 ```
 
-If a number can't be regenerated from `data/raw/` by running code in this repo, it
-doesn't go in a lesson.
+Raw is expensive and irreplaceable (~4,500 requests), so it is frozen. Everything below
+it is cheap local CPU, so it is disposable. If a number can't be regenerated from
+`data/raw/` by running code in this repo, it doesn't go in a lesson.
 
-**Fields that matter** (verify against a real pull in PR 1):
+**Fields that matter** — counts below are the full 2014/15–2025/26 pull:
 
-| Field | Notes |
-| --- | --- |
-| `X`, `Y` | Normalised to 0–1. `X=1` is the attacking goal line. `Y=0.5` is the centre. |
-| `result` | `Goal`, `SavedShot`, `MissedShots`, `BlockedShot`, `ShotOnPost`, `OwnGoal` |
-| `shotType` | `LeftFoot`, `RightFoot`, `Head`, `OtherBodyPart` |
-| `situation` | `OpenPlay`, `FromCorner`, `SetPiece`, `DirectFreekick`, `Penalty` |
-| `lastAction` | what immediately preceded the shot — the assist-type signal |
-| `xG` | **the source's own model. Not a feature.** |
+| Understat JSON | our raw column | Notes |
+| --- | --- | --- |
+| `X`, `Y` | `location_x`, `location_y` | Normalised to 0–1. `X=1` is the attacking goal line. `Y=0.5` is the centre. |
+| `result` | `result` | `MissedShots`, `BlockedShot`, `SavedShot`, `Goal`, `ShotOnPost`, `OwnGoal` |
+| `shotType` | `body_part` | `RightFoot`, `LeftFoot`, `Head`, `OtherBodyPart` |
+| `situation` | `situation` | `OpenPlay`, `FromCorner`, `SetPiece`, `DirectFreekick`, `Penalty` |
+| `lastAction` | `last_action` | What immediately preceded the shot — the assist-type signal. **33 distinct values with a very long tail** (`Pass` and `Cross` dominate; `Punch`, `Error`, `FormationChange` appear a handful of times). Encoding that tail is a PR 3 decision. |
+| `player_assisted` | `assist_player` | Null for roughly a quarter of shots — the only nullable column |
+| `xG` | `understat_xg` | **The source's own model. Not a feature.** Renamed at the ingestion boundary so it cannot be swept into a feature matrix by accident; kept only for the PR 5 comparison. |
+
+Values are transcribed **exactly as Understat writes them** — `MissedShots` stays
+`MissedShots`. Tidying them up is a transformation, and transformations live in PR 3.
 
 **The target:** `is_goal = (result == "Goal")`. Own goals are excluded from the dataset
 entirely — they're credited to the wrong team and aren't shot attempts in any useful
@@ -72,6 +88,10 @@ sense.
 **Penalties:** convert at roughly 76% regardless of anything a model can see. Left in,
 they dominate the high-xG end and teach the model nothing. **Exclude them from the
 model and say so in the README.** If you want them, handle them as a constant.
+
+Both exclusions happen when `data/processed/` is built in PR 3, **not at ingestion**.
+`data/raw/` records what Understat said; changing our minds about penalties later must
+never cost another scrape.
 
 ## 5. Stack
 
@@ -98,7 +118,9 @@ Each PR: one concept, one lesson file, one measurable outcome.
 Set up `uv`, `pyproject.toml`, `ruff`, `pytest`, a `Makefile`. Write a script that
 pulls every PL shot from 2014/15 onward into `data/raw/` as Parquet. Cache: if the
 file exists, don't re-scrape.
-*Outcome:* `make data` produces a Parquet file of ~250k+ shots.
+*Outcome:* `make data` produces a Parquet file of **116,448 shots** — 12 seasons ×
+380 matches × 25.5 shots per match. (The original estimate here was ~250k, which
+would have meant 55 shots a match. Measured, not guessed.)
 *Lesson:* raw vs. processed layers, and why transformations live in code rather than
 in a notebook you ran once and closed.
 
