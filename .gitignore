@@ -1,0 +1,32 @@
+# data — raw is re-scrapable, processed is rebuildable. Neither belongs in git.
+data/
+
+# models
+models/
+*.pkl
+*.joblib
+*.txt.model
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# node / next
+node_modules/
+.next/
+out/
+
+# env
+.env
+.env.local
+
+# os / editor
+.DS_Store
+.vscode/
+.idea/
