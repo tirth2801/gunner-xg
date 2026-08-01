@@ -6,7 +6,7 @@ import argparse
 import logging
 import sys
 
-from gunner_xg import ingest
+from gunner_xg import baseline, dataset, eda, ingest
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -31,6 +31,9 @@ def main(argv: list[str] | None = None) -> int:
     p_scrape = sub.add_parser("scrape", help="fetch raw match JSON only")
     p_scrape.add_argument("--delay", type=float, default=0.3)
 
+    sub.add_parser("eda", help="conversion rates by situation, body part and season")
+    sub.add_parser("baseline", help="fit and score the base-rate baseline")
+
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
 
@@ -41,6 +44,38 @@ def main(argv: list[str] | None = None) -> int:
         print(f"seasons: {frame['season'].min()}/{frame['season'].max()}")
     elif args.command == "scrape":
         ingest.scrape(delay=args.delay)
+    elif args.command == "eda":
+        population = dataset.load()
+        counts = eda.overview(population)
+        print(
+            f"{counts['shots']:,} shots, {counts['goals']:,} goals, "
+            f"{counts['conversion_rate'] * 100:.3f}% conversion "
+            f"({counts['first_season']}/{counts['first_season'] % 100 + 1} to "
+            f"{counts['last_season']}/{counts['last_season'] % 100 + 1}, "
+            "penalties and own goals excluded)"
+        )
+
+        # Relationship tables run on train + validation only. They are the evidence
+        # PR 3 picks features from, and choosing features by looking at the test
+        # seasons is rule 3 leaking in sideways. See `dataset.explorable`.
+        frame = dataset.explorable(population)
+        visible = eda.overview(frame)
+        print(
+            f"tables below cover the {visible['shots']:,} shots up to "
+            f"{dataset.VALIDATION_SEASON}/{dataset.VALIDATION_SEASON % 100 + 1} "
+            f"({visible['conversion_rate'] * 100:.3f}% conversion); "
+            f"{dataset.TEST_FIRST_SEASON}/{dataset.TEST_FIRST_SEASON % 100 + 1} "
+            "onward is sealed\n"
+        )
+        for column, sort in (
+            ("situation", "shots"),
+            ("body_part", "shots"),
+            ("season", "key"),
+        ):
+            print(eda.format_table(eda.conversion_by(frame, column, sort=sort), column))
+            print()
+    elif args.command == "baseline":
+        print(baseline.format_report(baseline.evaluate()))
 
     return 0
 

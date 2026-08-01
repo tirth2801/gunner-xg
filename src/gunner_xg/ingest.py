@@ -26,7 +26,6 @@ from collections.abc import Iterable
 from pathlib import Path
 
 import pandas as pd
-import soccerdata as sd
 
 from gunner_xg import config
 
@@ -132,7 +131,12 @@ def to_frame(records: Iterable[dict]) -> pd.DataFrame:
     return frame.astype(RAW_SHOT_SCHEMA).sort_values(["date", "match_id", "minute"])
 
 
-def _client(season_ids: list[str], delay: float) -> sd.Understat:
+def _client(season_ids: list[str], delay: float):
+    # Imported here rather than at module scope because `soccerdata` writes config
+    # banners to the log the moment it loads, and everything downstream imports this
+    # module for `load_raw_shots` - which touches no network and should stay quiet.
+    import soccerdata as sd
+
     client = sd.Understat(
         leagues=config.LEAGUE,
         seasons=season_ids,
