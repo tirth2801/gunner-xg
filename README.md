@@ -28,6 +28,8 @@ rules that keep this honest.
 ```sh
 make install   # uv sync
 make data      # scrape Understat -> data/raw/  (slow the first time, then cached)
+make eda       # conversion rates by situation, body part and season
+make baseline  # the number every model has to beat
 make check     # ruff + pytest
 ```
 
@@ -59,13 +61,36 @@ Two things worth knowing about the raw layer:
   excluded when the *model* dataset is built in PR 3, because raw is a record of what
   the source said, not of what we currently think is useful.
 
+## The bar
+
+Penalties (80% conversion, from a fixed spot, unpredictable by anything a model can
+see) and own goals are excluded from the modelled population, leaving **114,840
+shots at 9.93%**.
+
+The baseline ignores the shot entirely and predicts the training-set conversion rate
+every time. Fitted on 2014/15–2021/22, scored on 2022/23:
+
+| | log loss | Brier |
+| --- | --- | --- |
+| **Baseline — the base rate, 9.753%** | **0.32842** | **0.09120** |
+| PR 4 · logistic regression | — | — |
+| Understat's own xG | — | — |
+
+Reproduce with `make baseline`. Accuracy is not in that table and never will be — a
+model that answers "not a goal" to every shot is 90% accurate and worth nothing.
+`src/gunner_xg/metrics.py` raises if you call it.
+
+The 2023/24–2025/26 seasons are held out and have not been looked at, including in
+the EDA — see `dataset.explorable`. They are opened once, in PR 5.
+
 ## Status
 
 | Phase | PRs | State |
 | --- | --- | --- |
 | 0 · Spec | — | done |
 | 1 · Data & baseline | 1 | ✅ ingestion |
-| | 2–3 | not started |
+| | 2 | ✅ EDA + baseline |
+| | 3 | not started |
 | 2 · Modelling | 4–8 | not started |
 | 3 · Engineering | 9–11 | not started |
 | 4 · Payoff | 12 | not started |
