@@ -26,17 +26,17 @@ That last section is not a failure — it's the honest record of where to come b
 
 ## Planned
 
-| # | Concept | PR |
-| --- | --- | --- |
-| 01 | Raw vs. processed data layers | 1 |
-| 02 | Base rates, class imbalance, why accuracy lies | 2 |
-| 03 | Feature engineering and leakage | 3 |
-| 04 | Train/validation/test, chronological splits, log loss | 4 |
-| 05 | Calibration vs. discrimination | 5 |
-| 06 | Cross-validation and honest tuning | 6 |
-| 07 | Trees vs. linear models — when complexity pays | 7 |
-| 08 | Interpretability with SHAP | 8 |
-| 09 | Reproducibility and model versioning | 9 |
-| 10 | Train/serve skew | 10 |
-| 11 | Presenting probabilities without misleading people | 11 |
-| 12 | Sampling variation — skill or noise? | 12 |
+| # | Concept | PR | |
+| --- | --- | --- | --- |
+| [01](01-raw-vs-processed.md) | Raw vs. processed data layers | 1 | ✅ |
+| [02](02-base-rates-and-accuracy.md) | Base rates, class imbalance, why accuracy lies | 2 | ✅ |
+| 03 | Feature engineering and leakage | 3 | |
+| 04 | Train/validation/test, chronological splits, log loss | 4 | |
+| 05 | Calibration vs. discrimination | 5 | |
+| 06 | Cross-validation and honest tuning | 6 | |
+| 07 | Trees vs. linear models — when complexity pays | 7 | |
+| 08 | Interpretability with SHAP | 8 | |
+| 09 | Reproducibility and model versioning | 9 | |
+| 10 | Train/serve skew | 10 | |
+| 11 | Presenting probabilities without misleading people | 11 | |
+| 12 | Sampling variation — skill or noise? | 12 | |
