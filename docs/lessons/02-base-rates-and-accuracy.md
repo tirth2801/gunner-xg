@@ -51,10 +51,14 @@ nothing about today's numbers would stop me being sloppy later. The habit is the
 would have got wrong. A model at 0.29 against a baseline of 0.32842 sounds like a 12%
 improvement, which sounds like nothing. But the floor isn't zero — football is genuinely
 random, and even a perfect model has to sit and watch a 40% chance either go in or not.
-Understat's own xG suggests that floor is around 0.252. So the room available to win is
-0.076, not 0.328, and a model at 0.29 has taken half of everything there is. A crude
-distance-only lookup table gets 38% of it. Percentage improvements in a metric with an
-unknown floor are meaningless.
+
+Notebook §7 puts numbers on it. Understat's own xG puts the floor around **0.252**, so
+the room available to win is **0.076**, not 0.328 — and a model at 0.29 has taken half of
+everything there is. A crude distance-only lookup table, no fitting at all, already gets
+**38%** of it.
+
+Percentage improvements in a metric with an unknown floor are meaningless. Find the floor
+first.
 
 **What I actually did:**
 
