@@ -107,9 +107,9 @@ def test_accuracy_would_reward_a_useless_model() -> None:
     """SPEC rule 5, made concrete.
 
     A hundred shots, ten of them goals. The "model" says every shot is a miss. It
-    has no idea what a shot even is, and it is right 90% of the time - which would
-    beat a genuinely good xG model, because a good xG model says 0.4 for a tap-in
-    and 0.4 rounds down to "miss" too.
+    has no idea what a shot even is, and it is right 90% of the time - which a
+    genuinely good xG model barely improves on, because a good xG model says 0.4 for
+    a tap-in and 0.4 rounds down to "miss" too.
 
     Both proper scoring rules see through it immediately: predicting a flat 0.0 is
     catastrophic, and even predicting the base rate - which is the least informed
