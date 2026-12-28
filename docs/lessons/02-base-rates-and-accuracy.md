@@ -16,12 +16,12 @@ in. It's really not proving anything. It's a fact about football, not about my m
 
 The half I couldn't work out on my own — and had to be told — is why a *good* model
 barely scores better than that. Accuracy needs a yes or no, so it rounds everything at
-0.5. A shot from inside six metres is about 43%, and 43% is the *correct* answer — line
-up a hundred of them and about forty go in. But 43% rounds down to "not a goal", the
-same answer the useless model gives. Almost nothing in open play is ever above 0.5. So
-accuracy forces an honest model to answer "no goal" to basically every shot in the
-dataset, which makes it almost the same useless model. On 2022/23, Understat's own model
-gets 90.36% and "never a goal" gets 89.85% (notebook §2).
+0.5. If all I know is that a shot is from inside six metres, it's about 43%, and 43% is
+the *correct* answer — line up a hundred of them and about forty go in. But 43% rounds
+down to "not a goal", the same answer the useless model gives. Almost nothing in open
+play is ever above 0.5. So accuracy forces an honest model to answer "no goal" to
+basically every shot in the dataset, which makes it almost the same useless model. On
+2022/23, Understat's own model gets 90.36% and "never a goal" gets 89.85% (notebook §2).
 
 Accuracy throws away the probability. The probability is the entire product. Nobody
 needs to be told whether a shot was a goal — they watched it.
