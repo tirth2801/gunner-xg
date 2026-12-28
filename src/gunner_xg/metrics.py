@@ -27,9 +27,9 @@ confident wrong predictions are dominating the log loss, and that is worth knowi
 
 **There is deliberately no `accuracy` in this module.** SPEC rule 5 bans it, and the
 reason is in the data: about 10% of shots are goals, so a model that answers "no" to
-every shot is right 90% of the time. It would beat almost any honest xG model on
-accuracy while being worth exactly nothing, because it cannot tell a tap-in from a
-shot from the halfway line. See `tests/test_metrics.py` for that demonstration made
+every shot is right 90% of the time. A serious xG model barely improves on that
+accuracy, yet the "no" model is worth exactly nothing, because it cannot tell a tap-in
+from a shot from the halfway line. See `tests/test_metrics.py` for that demonstration made
 concrete.
 """
 

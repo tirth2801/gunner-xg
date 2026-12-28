@@ -15,12 +15,13 @@ it's right 90% of the time. But that 90% is just the data telling me most shots 
 in. It's really not proving anything. It's a fact about football, not about my model.
 
 The half I couldn't work out on my own — and had to be told — is why a *good* model
-scores worse than that. Accuracy needs a yes or no, so it rounds everything at 0.5. A
-tap-in from six yards is about 43%, and 43% is the *correct* answer — line up a hundred
-of them and about forty go in. But 43% rounds down to "not a goal", so accuracy marks it
-wrong. Almost nothing in open play is ever above 0.5. So accuracy forces an honest model
-to answer "no goal" to basically every shot in the dataset, which makes it the same
-useless model, minus a penalty for occasionally having an opinion.
+barely scores better than that. Accuracy needs a yes or no, so it rounds everything at
+0.5. If all I know is that a shot is from inside six metres, it's about 43%, and 43% is
+the *correct* answer — line up a hundred of them and about forty go in. But 43% rounds
+down to "not a goal", the same answer the useless model gives. Almost nothing in open
+play is ever above 0.5. So accuracy forces an honest model to answer "no goal" to
+basically every shot in the dataset, which makes it almost the same useless model. On
+2022/23, Understat's own model gets 90.36% and "never a goal" gets 89.85% (notebook §2).
 
 Accuracy throws away the probability. The probability is the entire product. Nobody
 needs to be told whether a shot was a goal — they watched it.
@@ -106,8 +107,8 @@ was never doing the work, it just happened to be correlated with the thing that 
 
 **Still fuzzy:**
 
-- The 0.5 threshold and why an honest model loses on accuracy. That was explained to me,
-  I didn't derive it. I follow the argument but I'd want to see it bite once.
+- The 0.5 threshold and why an honest model barely wins on accuracy. That was explained
+  to me, I didn't derive it. I follow the argument but I'd want to see it bite once.
 - Log loss. Same — I asked for it from scratch. I can use the "fine for being surprised"
   picture and I understand why it's a logarithm, but I couldn't have reconstructed it.
   I also can't yet read a log loss number and have any feel for whether it's good, which
